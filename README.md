@@ -28,6 +28,7 @@ A set of Ansible roles I created for my own use, which I don't mind to share wit
 - `telemt`: a Telegram proxy on Rust + Tokio - [telemt](https://github.com/telemt/telemt/tree/main).
 - `snxrs`: an opensource licent for Checkpoint VPN - [snx-rs](https://github.com/ancwrd1/snx-rs).
 - `yc_cli`: installs the [Yandex Cloud CLI](roles/yc_cli/README.md).
+- `codex_cli`: installs and configures the [OpenAI Codex CLI](roles/codex_cli/README.md).
 
 ## Usage
 

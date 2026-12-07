@@ -4,6 +4,10 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](http://keepachangelog.com/en/1.0.0/)
 and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.html).
 
+## [1.15.0] 2026-12-07
+### Added
+- `codex_cli` role to install Codex CLI and manage user configuration and global instructions.
+
 ## [1.14.2] - 2026-11-23
 ### Added
 - Generate Bash and Zsh completion in the `yc_cli` role.

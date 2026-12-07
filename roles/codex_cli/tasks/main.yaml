@@ -1,0 +1,15 @@
+---
+- name: Install
+  ansible.builtin.import_tasks: install.yaml
+  become: false
+  tags:
+    - codex_cli
+    - codex_cli_install
+
+- name: Configure
+  ansible.builtin.import_tasks: configure.yaml
+  become: false
+  when: codex_cli_config is not none or codex_cli_agents_src is not none
+  tags:
+    - codex_cli
+    - codex_cli_configure

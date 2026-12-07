@@ -1,0 +1,7 @@
+---
+codex_cli_install_dir: "{{ ansible_facts['user_dir'] }}/.local/bin"
+codex_cli_home: "{{ ansible_facts['user_dir'] }}/.codex"
+codex_cli_config: null
+codex_cli_config_force: false
+codex_cli_agents_src: null
+codex_cli_agents_force: false

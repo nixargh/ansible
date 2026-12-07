@@ -1,0 +1,31 @@
+---
+- name: Create Codex user directory
+  ansible.builtin.file:
+    path: "{{ codex_cli_home }}"
+    state: directory
+    mode: "0700"
+  register: codex_cli_home_result
+
+- name: Write Codex user configuration
+  ansible.builtin.copy:
+    content: "{{ codex_cli_config }}"
+    dest: "{{ codex_cli_home }}/config.toml"
+    mode: "0600"
+    force: "{{ codex_cli_config_force }}"
+    backup: true
+  diff: false
+  no_log: true
+  when:
+    - codex_cli_config is not none
+    - not (ansible_check_mode and codex_cli_home_result.changed)
+
+- name: Copy global Codex instructions
+  ansible.builtin.copy:
+    src: "{{ codex_cli_agents_src }}"
+    dest: "{{ codex_cli_home }}/AGENTS.md"
+    mode: "0600"
+    force: "{{ codex_cli_agents_force }}"
+    backup: true
+  when:
+    - codex_cli_agents_src is not none
+    - not (ansible_check_mode and codex_cli_home_result.changed)

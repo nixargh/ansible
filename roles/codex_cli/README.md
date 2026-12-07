@@ -41,3 +41,34 @@ role replaces a file, it saves a backup next to the original.
 
 Use `--tags codex_cli` for the whole role, `codex_cli_install` for
 installation only, or `codex_cli_configure` for user configuration only.
+
+## Additional Linux accounts
+
+Set `codex_cli_sandboxes` to a mapping keyed by Linux user name. The role
+creates missing accounts with locked passwords and private home
+directories. Existing accounts keep their home, group memberships, and
+profile files unless file synchronization is enabled. Installation and
+configuration run as the sandbox user.
+
+```yaml
+codex_cli_sandboxes:
+  codex:
+    config_src: "{{ playbook_dir }}/files/codex/config.toml"
+    agents_src: "{{ playbook_dir }}/files/codex/AGENTS.md"
+    rules_src: "{{ playbook_dir }}/files/codex/default.rules"
+    agent_files:
+      reviewer.toml: "{{ playbook_dir }}/files/codex/agents/reviewer.toml"
+```
+
+All file settings are optional. Sources are controller-side files.
+Set `config_force`, `agents_force`, `rules_force`, or `agent_files_force`
+in an account profile to synchronize those files with backups. For the
+connection account, use `codex_cli_rules_src` and `codex_cli_agent_files`
+with their corresponding `_force` settings.
+
+Account provisioning uses privilege escalation. If the Ansible connection
+user and sandbox user are both unprivileged, install `setfacl` on managed
+hosts so Ansible can share temporary files with the sandbox user. Either
+installation or configuration tags provision missing accounts before
+running their selected tasks. Linux permissions govern filesystem access
+for each account. Sign in to Codex separately under each account.

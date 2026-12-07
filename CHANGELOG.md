@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 ## [1.15.0] 2026-12-07
 ### Added
 - `codex_cli` role to install Codex CLI and manage user configuration and global instructions.
+- Provision separate Linux accounts with independent Codex profiles.
+- Manage default command rules and custom agent definitions in the `codex_cli` role.
 
 ## [1.14.2] - 2026-11-23
 ### Added

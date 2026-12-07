@@ -8,7 +8,7 @@
 
 - name: Check for an existing Codex CLI executable
   ansible.builtin.stat:
-    path: "{{ codex_cli_install_dir }}/codex"
+    path: "{{ codex_cli_profile_install_dir }}/codex"
     follow: true
     get_checksum: false
     get_mime: false
@@ -40,8 +40,8 @@
           - --release
           - latest
       environment:
-        CODEX_HOME: "{{ codex_cli_home }}"
-        CODEX_INSTALL_DIR: "{{ codex_cli_install_dir }}"
+        CODEX_HOME: "{{ codex_cli_profile_home }}"
+        CODEX_INSTALL_DIR: "{{ codex_cli_profile_install_dir }}"
         CODEX_NON_INTERACTIVE: "1"
       changed_when: true
   always:

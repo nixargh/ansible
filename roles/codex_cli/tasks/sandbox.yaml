@@ -1,0 +1,88 @@
+---
+- name: Validate Codex sandbox account name
+  ansible.builtin.assert:
+    that:
+      - codex_cli_sandbox.key is match('^[a-z_][a-z0-9_-]{0,31}$')
+      - codex_cli_sandbox.key != 'root'
+    fail_msg: A Codex sandbox requires a valid non-root Linux account name.
+  tags:
+    - codex_cli
+    - codex_cli_install
+    - codex_cli_configure
+
+- name: Look up Codex sandbox account
+  ansible.builtin.getent:
+    database: passwd
+    key: "{{ codex_cli_sandbox.key }}"
+    fail_key: false
+  register: codex_cli_sandbox_passwd
+  tags:
+    - codex_cli
+    - codex_cli_install
+    - codex_cli_configure
+
+- name: Provision a new Codex sandbox account
+  become: true
+  when: codex_cli_sandbox_passwd.ansible_facts.getent_passwd[codex_cli_sandbox.key] is none
+  tags:
+    - codex_cli
+    - codex_cli_install
+    - codex_cli_configure
+  block:
+    - name: Create Codex sandbox user with a locked password
+      ansible.builtin.user:
+        name: "{{ codex_cli_sandbox.key }}"
+        shell: /bin/bash
+        create_home: true
+        password_lock: true
+      register: codex_cli_sandbox_user
+
+    - name: Restrict the new sandbox home directory
+      ansible.builtin.file:
+        path: "{{ codex_cli_sandbox_user.home }}"
+        state: directory
+        mode: "0700"
+      when: not ansible_check_mode
+
+- name: Initialize Codex inside the sandbox account
+  become: true
+  become_user: "{{ codex_cli_sandbox.key }}"
+  vars:
+    codex_cli_sandbox_existing: "{{ codex_cli_sandbox_passwd.ansible_facts.getent_passwd[codex_cli_sandbox.key] }}"
+    codex_cli_sandbox_home: "{{ codex_cli_sandbox_existing[4] if codex_cli_sandbox_existing is not none else codex_cli_sandbox_user.home }}"
+    codex_cli_profile_home: "{{ codex_cli_sandbox_home }}/.codex"
+    codex_cli_profile_install_dir: "{{ codex_cli_sandbox_home }}/.local/bin"
+    codex_cli_profile_config: >-
+      {{ lookup('ansible.builtin.file', codex_cli_sandbox.value.config_src, rstrip=false)
+         if codex_cli_sandbox.value.config_src is defined else none }}
+    codex_cli_profile_config_force: "{{ codex_cli_sandbox.value.config_force | default(false) }}"
+    codex_cli_profile_agents_src: "{{ codex_cli_sandbox.value.agents_src | default(none) }}"
+    codex_cli_profile_agents_force: "{{ codex_cli_sandbox.value.agents_force | default(false) }}"
+    codex_cli_profile_rules_src: "{{ codex_cli_sandbox.value.rules_src | default(none) }}"
+    codex_cli_profile_rules_force: "{{ codex_cli_sandbox.value.rules_force | default(false) }}"
+    codex_cli_profile_agent_files: "{{ codex_cli_sandbox.value.agent_files | default({}) }}"
+    codex_cli_profile_agent_files_force: "{{ codex_cli_sandbox.value.agent_files_force | default(false) }}"
+  when: not ansible_check_mode or codex_cli_sandbox_existing is not none
+  block:
+    - name: Validate Codex sandbox account home and UID
+      ansible.builtin.assert:
+        that:
+          - codex_cli_sandbox_existing is none or codex_cli_sandbox_existing[1] | int > 0
+          - codex_cli_sandbox_home is match('^/[^/]+')
+        fail_msg: The Codex sandbox requires a non-root UID and an absolute user home.
+      tags:
+        - codex_cli
+        - codex_cli_install
+        - codex_cli_configure
+
+    - name: Install Codex CLI for the sandbox account
+      ansible.builtin.import_tasks: install.yaml
+      tags:
+        - codex_cli
+        - codex_cli_install
+
+    - name: Configure Codex for the sandbox account
+      ansible.builtin.import_tasks: configure.yaml
+      tags:
+        - codex_cli
+        - codex_cli_configure

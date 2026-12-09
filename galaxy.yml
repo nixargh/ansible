@@ -1,7 +1,7 @@
 namespace: nixargh
 name: ansible
 
-version: 1.14.2
+version: 1.15.0
 
 readme: README.md
 authors:
@@ -25,6 +25,7 @@ tags:
   - telemt
   - snxrs
   - yc_cli
+  - codex_cli
 
 dependencies: {}
 

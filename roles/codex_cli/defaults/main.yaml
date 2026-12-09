@@ -1,0 +1,24 @@
+---
+codex_cli_install_dir: "{{ ansible_facts['user_dir'] }}/.local/bin"
+codex_cli_home: "{{ ansible_facts['user_dir'] }}/.codex"
+codex_cli_config: null
+codex_cli_config_force: false
+codex_cli_agents_src: null
+codex_cli_agents_force: false
+codex_cli_rules_src: null
+codex_cli_rules_force: false
+codex_cli_agent_files: {}
+codex_cli_agent_files_force: false
+codex_cli_sandboxes: {}
+
+# Keep account profiles separate from parameters passed to the role.
+codex_cli_profile_home: "{{ codex_cli_home }}"
+codex_cli_profile_install_dir: "{{ codex_cli_install_dir }}"
+codex_cli_profile_config: "{{ codex_cli_config }}"
+codex_cli_profile_config_force: "{{ codex_cli_config_force }}"
+codex_cli_profile_agents_src: "{{ codex_cli_agents_src }}"
+codex_cli_profile_agents_force: "{{ codex_cli_agents_force }}"
+codex_cli_profile_rules_src: "{{ codex_cli_rules_src }}"
+codex_cli_profile_rules_force: "{{ codex_cli_rules_force }}"
+codex_cli_profile_agent_files: "{{ codex_cli_agent_files }}"
+codex_cli_profile_agent_files_force: "{{ codex_cli_agent_files_force }}"

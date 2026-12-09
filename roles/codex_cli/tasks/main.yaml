@@ -1,0 +1,25 @@
+---
+- name: Install
+  ansible.builtin.import_tasks: install.yaml
+  become: false
+  tags:
+    - codex_cli
+    - codex_cli_install
+
+- name: Configure
+  ansible.builtin.import_tasks: configure.yaml
+  become: false
+  tags:
+    - codex_cli
+    - codex_cli_configure
+
+- name: Set up Codex sandbox accounts
+  ansible.builtin.include_tasks: sandbox.yaml
+  loop: "{{ codex_cli_sandboxes | dict2items }}"
+  loop_control:
+    loop_var: codex_cli_sandbox
+    label: "{{ codex_cli_sandbox.key }}"
+  tags:
+    - codex_cli
+    - codex_cli_install
+    - codex_cli_configure
